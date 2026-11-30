@@ -32,27 +32,25 @@ Route::middleware('auth')->group(function () {
 Route::middleware('role:admin,personnel')->group(function () {
 
     Route::get('/documents', [DocumentController::class, 'index'])
-        ->name('documents.index');
+    ->name('documents.index');
 
-    Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
-        ->name('documents.attachment');
+Route::get('/documents/create', [DocumentController::class, 'create'])
+    ->name('documents.create');
 
-    Route::get('/documents/{document}', [DocumentController::class, 'show'])
-        ->name('documents.show');
+Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
+    ->name('documents.attachment');
 
-});
+Route::get('/documents/{document}', [DocumentController::class, 'show'])
+    ->name('documents.show');
+    });
     // Admin and Personnel
     Route::middleware('role:admin,personnel')->group(function () {
-        Route::get('/documents/create', [DocumentController::class, 'create'])
-            ->name('documents.create');
+        Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
+    ->name('documents.attachment');
 
-        Route::post('/documents', [DocumentController::class, 'store'])
-            ->name('documents.store');
-
-        Route::get('/reports', [ReportController::class, 'index'])
-            ->name('reports.index');
-    });
-
+Route::get('/documents/{document}', [DocumentController::class, 'show'])
+    ->name('documents.show');
+});
     // Admin only
     Route::middleware('role:admin')->group(function () {
         Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])

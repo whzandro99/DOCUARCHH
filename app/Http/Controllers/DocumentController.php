@@ -86,14 +86,24 @@ public function create()
 {
     abort_unless($document->file_path, 404);
 
+    $disk = Storage::disk('local');
+
     abort_unless(
-        Storage::disk('local')->exists($document->file_path),
+        $disk->exists($document->file_path),
         404
     );
 
-    return response()->file(
-        Storage::disk('local')->path($document->file_path)
-    );
+    $path = $disk->path($document->file_path);
+
+    // Clear accidental output before sending the image.
+    if (ob_get_level() > 0 && ob_get_length() !== false) {
+        ob_clean();
+    }
+
+    return response()->file($path, [
+        'Content-Type' => mime_content_type($path),
+        'Cache-Control' => 'private, no-store',
+    ]);
 }
 
 public function show(Document $document)

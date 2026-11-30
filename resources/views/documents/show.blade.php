@@ -237,12 +237,22 @@ document.addEventListener('DOMContentLoaded', async function () {
 </script>
 
     @elseif(in_array($extension, ['jpg', 'jpeg', 'png']))
-        <div style="padding: 20px; background: #f8fafc;">
-            <img
-                src="{{ $fileUrl }}"
-                alt="Original scanned document"
-                class="preview-image">
-        </div>
+    <div style="padding: 20px; background: #f8fafc; text-align: center;">
+
+        <img
+            src="{{ $fileUrl }}"
+            alt="Original scanned document"
+            class="preview-image"
+            style="width: auto; height: auto; max-width: 100%; max-height: 650px; object-fit: contain;"
+            onerror="this.style.display='none'; document.getElementById('image-preview-error').style.display='block';">
+
+        <p id="image-preview-error"
+           style="display: none; color: #dc2626; padding: 20px;">
+            Unable to display the image preview.
+            Please use Open original file.
+        </p>
+
+    </div>
 
     @else
         <div style="padding: 20px;">
