@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ReportController extends Controller
 {
@@ -25,6 +26,10 @@ class ReportController extends Controller
             'total' => (clone $query)->count(),
         ];
 
-        return view('reports.index', compact('documents', 'summary'));
+        return Inertia::render('Reports/Index', [
+    'documents' => $documents,
+    'summary' => $summary,
+    'filters' => $request->only(['type', 'from', 'to']),
+]);
     }
 }

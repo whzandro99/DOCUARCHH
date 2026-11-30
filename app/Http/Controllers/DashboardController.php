@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\ArchiveLog;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -17,8 +18,15 @@ class DashboardController extends Controller
         ];
 
         $recentDocuments = Document::latest()->take(6)->get();
-        $recentLogs = ArchiveLog::with(['document', 'user'])->latest()->take(8)->get();
+        $recentLogs = ArchiveLog::with(['document', 'user'])
+            ->latest()
+            ->take(8)
+            ->get();
 
-        return view('dashboard', compact('counts', 'recentDocuments', 'recentLogs'));
+        return Inertia::render('Dashboard', [
+            'counts' => $counts,
+            'recentDocuments' => $recentDocuments,
+            'recentLogs' => $recentLogs,
+        ]);
     }
 }

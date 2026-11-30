@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class DocumentController extends Controller
 {
@@ -37,10 +38,13 @@ class DocumentController extends Controller
 
         $documents = $query->latest()->paginate(10)->withQueryString();
 
-        return view('documents.index', compact('documents'));
-    }
+        return Inertia::render('Documents/Index', [
+    'documents' => $documents,
+    'filters' => $request->only(['q', 'type', 'date']),
+]);
+}
 
- public function create()
+public function create()
 {
     $document = new \App\Models\Document();
 
@@ -63,7 +67,7 @@ class DocumentController extends Controller
             $data['created_by'] = $request->user()->id;
 
             if ($request->hasFile('attachment')) {
-                $data['file_path'] = $request->file('attachment')->store('documents', 'public');
+                $data['file_path'] = $request->file('attachment')->store('documents', 'local');
             }
 
             unset($data['attachment']);
@@ -78,9 +82,23 @@ class DocumentController extends Controller
         return redirect()->route('documents.show', $document)->with('success', 'Document archived successfully.');
     }
 
-    public function show(Document $document)
-    {
-        ArchiveLog::create([
+    public function attachment(Document $document)
+{
+    abort_unless($document->file_path, 404);
+
+    abort_unless(
+        Storage::disk('local')->exists($document->file_path),
+        404
+    );
+
+    return response()->file(
+        Storage::disk('local')->path($document->file_path)
+    );
+}
+
+public function show(Document $document)
+{
+    ArchiveLog::create([
             'document_id' => $document->id, 'user_id' => auth()->id(),
             'action' => 'Retrieved', 'details' => 'Document record viewed.',
         ]);
@@ -98,9 +116,12 @@ class DocumentController extends Controller
     {
         $data = $this->validated($request, true);
         if ($request->hasFile('attachment')) {
-            if ($document->file_path) Storage::disk('public')->delete($document->file_path);
-            $data['file_path'] = $request->file('attachment')->store('documents', 'public');
-        }
+    if ($document->file_path) {
+        Storage::disk('local')->delete($document->file_path);
+    }
+
+    $data['file_path'] = $request->file('attachment')->store('documents', 'local');
+}
         unset($data['attachment']);
         $document->update($data);
 
@@ -113,12 +134,15 @@ class DocumentController extends Controller
     }
 
     public function destroy(Document $document)
-    {
-        if ($document->file_path) Storage::disk('public')->delete($document->file_path);
-        $document->delete();
-
-        return redirect()->route('documents.index')->with('success', 'Document record deleted.');
+{
+    if ($document->file_path) {
+        Storage::disk('local')->delete($document->file_path);
     }
+
+    $document->delete();
+
+    return redirect()->route('documents.index')->with('success', 'Document record deleted.');
+}
 
     private function validated(Request $request, bool $update = false): array
     {
