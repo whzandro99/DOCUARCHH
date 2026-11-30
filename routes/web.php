@@ -8,6 +8,9 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 
+Route::get('/', function () {
+    return redirect()->route('login');
+});
 // Public pages: guests only
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
