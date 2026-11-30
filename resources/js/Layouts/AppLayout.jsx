@@ -1,7 +1,9 @@
-
 import { Link, usePage, router } from '@inertiajs/react';
 export default function AppLayout({ children, title = 'DOCUARCH' }) {
-    const { url } = usePage();
+    const page = usePage();
+const { url, props } = page;
+
+const auth = props?.auth;
 
     const linkStyle = (path) =>
         `block rounded-lg px-4 py-3 text-sm font-medium ${
@@ -54,8 +56,12 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                 </nav>
 
                 <div className="border-t border-slate-700 p-5">
-    <p className="font-semibold">DOCUARCH Administrator</p>
-    <p className="mb-4 text-xs text-slate-400">Admin</p>
+    <p className="font-semibold">
+        {auth?.user?.name || 'User'}
+    </p>
+    <p className="mb-4 text-xs text-slate-400">
+        {auth?.user?.role || 'Requester'}
+    </p>
 
     <button
         onClick={() =>
