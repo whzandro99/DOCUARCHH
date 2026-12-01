@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
+use Inertia\Inertia;
 
 // Homepage
 Route::get('/', function () {
@@ -30,7 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Authenticated pages
 Route::middleware('auth')->group(function () {
     Route::get('/manual', function () {
-    return view('manual');
+    return Inertia::render('Manual');
 })->name('manual');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
