@@ -25,13 +25,14 @@ public function register(Request $request)
         'name' => ['required', 'string', 'max:120'],
         'email' => ['required', 'email', 'max:180', 'unique:users,email'],
         'password' => ['required', 'string', 'min:8', 'confirmed'],
+        'role' => ['required', 'in:requester,personnel'],
     ]);
 
     User::create([
         'name' => $data['name'],
         'email' => $data['email'],
         'password' => Hash::make($data['password']),
-        'role' => 'requester',
+        'role' => $data['role'],
     ]);
 
     return redirect()->route('login')
@@ -53,7 +54,7 @@ public function register(Request $request)
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->route('manual');
     }
 
     public function logout(Request $request)

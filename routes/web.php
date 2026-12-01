@@ -13,7 +13,7 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Public pages: guests only
+// Public pages
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -29,24 +29,28 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // Authenticated pages
 Route::middleware('auth')->group(function () {
+    Route::get('/manual', function () {
+    return view('manual');
+})->name('manual');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    // All roles can view documents
+    Route::get('/documents', [DocumentController::class, 'index'])
+        ->name('documents.index');
+
+    Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
+        ->name('documents.attachment');
+
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])
+        ->name('documents.show');
+
     // Admin and Personnel
     Route::middleware('role:admin,personnel')->group(function () {
 
-        Route::get('/documents', [DocumentController::class, 'index'])
-            ->name('documents.index');
-
         Route::get('/documents/create', [DocumentController::class, 'create'])
             ->name('documents.create');
-
-        Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
-            ->name('documents.attachment');
-
-        Route::get('/documents/{document}', [DocumentController::class, 'show'])
-            ->name('documents.show');
 
         Route::get('/reports', [ReportController::class, 'index'])
             ->name('reports.index');

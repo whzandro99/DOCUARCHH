@@ -71,6 +71,13 @@
                 required
             >
 
+<label>Account role</label>
+<select name="role" required>
+    <option value="" disabled selected>Select your role</option>
+    <option value="requester">Requester</option>
+    <option value="personnel">Personnel</option>
+</select>
+
             <button class="btn primary full" type="submit">
                 Create Account
             </button>
