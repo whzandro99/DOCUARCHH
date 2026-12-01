@@ -6,6 +6,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
     const page = usePage();
     const { url, props } = page;
     const auth = props?.auth;
+    const role = auth?.user?.role;
 
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -75,13 +76,15 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                         >
                             Dashboard
                         </Link>
-<Link
-    href="/manual"
-    onClick={closeMenu}
-    className={linkStyle('/manual')}
->
-    User Manual
-</Link>
+
+                        <Link
+                            href="/manual"
+                            onClick={closeMenu}
+                            className={linkStyle('/manual')}
+                        >
+                            User Manual
+                        </Link>
+
                         <Link
                             href="/documents"
                             onClick={closeMenu}
@@ -90,21 +93,25 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                             Documents
                         </Link>
 
-                        <Link
-                            href="/reports"
-                            onClick={closeMenu}
-                            className={linkStyle('/reports')}
-                        >
-                            Reports
-                        </Link>
+                        {(role === 'admin' || role === 'personnel') && (
+                            <Link
+                                href="/reports"
+                                onClick={closeMenu}
+                                className={linkStyle('/reports')}
+                            >
+                                Reports
+                            </Link>
+                        )}
 
-                        <Link
-                            href="/users"
-                            onClick={closeMenu}
-                            className={linkStyle('/users')}
-                        >
-                            User Management
-                        </Link>
+                        {role === 'admin' && (
+                            <Link
+                                href="/users"
+                                onClick={closeMenu}
+                                className={linkStyle('/users')}
+                            >
+                                User Management
+                            </Link>
+                        )}
                     </div>
                 </nav>
 
