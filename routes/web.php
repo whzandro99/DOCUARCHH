@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DocumentSubmissionController;
 use Inertia\Inertia;
 
 // Homepage
@@ -46,16 +47,41 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/documents/{document}', [DocumentController::class, 'show'])
         ->name('documents.show');
+        // Requester: submit and view their own documents
+Route::middleware('role:requester')->group(function () {
+    Route::get('/submissions', [DocumentSubmissionController::class, 'index'])
+        ->name('submissions.index');
 
+    Route::get('/submissions/create', [DocumentSubmissionController::class, 'create'])
+        ->name('submissions.create');
+
+    Route::post('/submissions', [DocumentSubmissionController::class, 'store'])
+        ->name('submissions.store');
+});
+
+Route::get('/submissions/{submission}/attachment', [DocumentSubmissionController::class, 'attachment'])
+    ->name('submissions.attachment');
     // Admin and Personnel
-    Route::middleware('role:admin,personnel')->group(function () {
+    
+Route::middleware('role:admin,personnel')->group(function () {
 
-        Route::get('/documents/create', [DocumentController::class, 'create'])
-            ->name('documents.create');
+    Route::get('/documents/create', [DocumentController::class, 'create'])
+        ->name('documents.create');
 
-        Route::get('/reports', [ReportController::class, 'index'])
-            ->name('reports.index');
-    });
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->name('reports.index');
+
+    // Review requester submissions
+    Route::get('/submissions/review', [DocumentSubmissionController::class, 'reviewIndex'])
+        ->name('submissions.review');
+
+    Route::post('/submissions/{submission}/approve', [DocumentSubmissionController::class, 'approve'])
+        ->name('submissions.approve');
+
+    Route::post('/submissions/{submission}/reject', [DocumentSubmissionController::class, 'reject'])
+        ->name('submissions.reject');
+});
+
 
     // Admin only
     Route::middleware('role:admin')->group(function () {

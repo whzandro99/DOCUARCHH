@@ -92,6 +92,37 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                         >
                             Documents
                         </Link>
+                        {/* Requester Submission Links */}
+{role === 'requester' && (
+    <>
+        <Link
+            href="/submissions"
+            onClick={closeMenu}
+            className={linkStyle('/submissions')}
+        >
+            My Submissions
+        </Link>
+
+        <Link
+            href="/submissions/create"
+            onClick={closeMenu}
+            className={linkStyle('/submissions/create')}
+        >
+            Submit Document
+        </Link>
+    </>
+)}
+
+{/* Admin and Personnel Review Link */}
+{(role === 'admin' || role === 'personnel') && (
+    <Link
+        href="/submissions/review"
+        onClick={closeMenu}
+        className={linkStyle('/submissions/review')}
+    >
+        Review Submissions
+    </Link>
+)}
 
                         {(role === 'admin' || role === 'personnel') && (
                             <Link
