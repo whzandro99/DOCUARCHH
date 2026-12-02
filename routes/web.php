@@ -44,6 +44,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
         ->name('documents.attachment');
+        Route::middleware('role:admin,personnel')->group(function () {
+    Route::get('/documents/create', [DocumentController::class, 'create'])
+        ->name('documents.create');
+        Route::post('/documents', [DocumentController::class, 'store'])
+    ->name('documents.store');
+});
 
     Route::get('/documents/{document}', [DocumentController::class, 'show'])
         ->name('documents.show');
@@ -64,9 +70,6 @@ Route::get('/submissions/{submission}/attachment', [DocumentSubmissionController
     // Admin and Personnel
     
 Route::middleware('role:admin,personnel')->group(function () {
-
-    Route::get('/documents/create', [DocumentController::class, 'create'])
-        ->name('documents.create');
 
     Route::get('/reports', [ReportController::class, 'index'])
         ->name('reports.index');
