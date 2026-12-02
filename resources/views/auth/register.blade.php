@@ -6,6 +6,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create Account | DOCUARCH</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <style>
+    .password-wrapper {
+        position: relative;
+        width: 100%;
+        display: block;
+    }
+
+    .password-wrapper input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 48px;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .toggle-password:hover {
+        background: transparent;
+        color: #2563eb;
+    }
+</style>
 </head>
 
 <body class="login-body">
@@ -54,23 +92,40 @@
             >
 
             <label>Password</label>
-            <input
-                type="password"
-                name="password"
-                placeholder="At least 8 characters"
-                autocomplete="new-password"
-                required
-            >
+<div class="password-wrapper">
+    <input
+        id="register_password"
+        type="password"
+        name="password"
+        placeholder="At least 8 characters"
+        autocomplete="new-password"
+        required
+    >
 
-            <label>Confirm password</label>
-            <input
-                type="password"
-                name="password_confirmation"
-                placeholder="Re-enter your password"
-                autocomplete="new-password"
-                required
-            >
+    <button type="button" class="toggle-password"
+        onclick="togglePassword('register_password', this)"
+        aria-label="Show password">
+        👁
+    </button>
+</div>
 
+<label>Confirm password</label>
+<div class="password-wrapper">
+    <input
+        id="register_password_confirmation"
+        type="password"
+        name="password_confirmation"
+        placeholder="Re-enter your password"
+        autocomplete="new-password"
+        required
+    >
+
+    <button type="button" class="toggle-password"
+        onclick="togglePassword('register_password_confirmation', this)"
+        aria-label="Show password">
+        👁
+    </button>
+</div>
 <label>Account role</label>
 <select name="role" required>
     <option value="" disabled selected>Select your role</option>
@@ -94,5 +149,20 @@
     </div>
 
 </div>
+<script>
+    function togglePassword(inputId, button) {
+        const password = document.getElementById(inputId);
+
+        if (password.type === 'password') {
+            password.type = 'text';
+            button.textContent = '🙈';
+            button.setAttribute('aria-label', 'Hide password');
+        } else {
+            password.type = 'password';
+            button.textContent = '👁';
+            button.setAttribute('aria-label', 'Show password');
+        }
+    }
+</script>
 </body>
 </html>

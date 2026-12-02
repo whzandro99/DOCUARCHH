@@ -72,15 +72,62 @@
             font-weight: bold;
             margin: 18px 0 8px;
         }
+input[type="email"], input[type="password"], .password-wrapper input {
+    display: block;
+    width: 100%;
+    height: 47px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    display: block;
+}
 
-        input[type="email"], input[type="password"] {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 15px;
-        }
+.password-wrapper input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
 
+.password-wrapper input {
+    padding-right: 48px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.toggle-password:focus,
+.toggle-password:active {
+    outline: none;
+    background: transparent;
+    transform: translateY(-50%);
+}
+
+.toggle-password:hover {
+    background: none;
+    color: #2563eb;
+}
         input:focus {
             outline: none;
             border-color: #2563eb;
@@ -172,9 +219,17 @@
                 @enderror
 
                 <label for="password">Password</label>
-                <input id="password" type="password" name="password"
-                    placeholder="Enter your password"
-                    autocomplete="current-password" required>
+                <div class="password-wrapper">
+    <input id="password" type="password" name="password"
+        placeholder="Enter your password"
+        autocomplete="current-password" required>
+
+    <button type="button" class="toggle-password"
+        onclick="togglePassword()"
+        aria-label="Show password">
+        <span id="eyeIcon">👁</span>
+    </button>
+</div>
                 @error('password')
                     <div class="error">{{ $message }}</div>
                 @enderror
@@ -193,5 +248,22 @@
             </div>
         </section>
     </main>
+    <script>
+    function togglePassword() {
+        const password = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const toggleButton = document.querySelector('.toggle-password');
+
+        if (password.type === 'password') {
+            password.type = 'text';
+            eyeIcon.textContent = '🙈';
+            toggleButton.setAttribute('aria-label', 'Hide password');
+        } else {
+            password.type = 'password';
+            eyeIcon.textContent = '👁';
+            toggleButton.setAttribute('aria-label', 'Show password');
+        }
+    }
+</script>
 </body>
 </html>
