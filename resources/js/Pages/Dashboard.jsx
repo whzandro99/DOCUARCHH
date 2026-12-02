@@ -1,7 +1,11 @@
 
 import AppLayout from '../Layouts/AppLayout';
+import { usePage } from '@inertiajs/react';
 
 export default function Dashboard({ counts, recentDocuments, recentLogs }) {
+        const { auth } = usePage().props;
+    const role = auth?.user?.role;
+
     return (
         <AppLayout title="Dashboard">
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -16,12 +20,14 @@ export default function Dashboard({ counts, recentDocuments, recentLogs }) {
                 </div>
 
                 
-<a
-    href="/documents/create"
-    className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
->
-    + Archive document
-</a>
+{(role === 'admin' || role === 'personnel') && (
+    <a
+        href="/documents/create"
+        className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+    >
+        + Archive document
+    </a>
+)}
 </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
