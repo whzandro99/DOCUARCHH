@@ -43,6 +43,110 @@
         background: transparent;
         color: #2563eb;
     }
+
+/* MOBILE-FRIENDLY REGISTER PAGE */
+@media (max-width: 600px) {
+
+    .login-body {
+        padding: 24px 16px;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .login-wrap {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+
+    .login-brand {
+        margin-bottom: 24px;
+        gap: 12px;
+    }
+
+    .login-brand h1 {
+        font-size: 24px;
+    }
+
+    .login-brand p {
+        font-size: 14px;
+    }
+
+    .login-card {
+        width: 100%;
+        padding: 28px 22px;
+        box-sizing: border-box;
+        border-radius: 16px;
+    }
+
+    .login-card .eyebrow {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .login-card h2 {
+        font-size: 25px;
+        line-height: 1.3;
+        margin-bottom: 10px;
+    }
+
+    .login-card .muted {
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .login-card form label {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        margin-top: 18px;
+        margin-bottom: 8px;
+    }
+
+    .login-card input,
+    .login-card select {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 16px;
+        border-radius: 9px;
+        box-sizing: border-box;
+    }
+
+    .password-wrapper input {
+        padding-right: 52px;
+    }
+
+    .toggle-password {
+        width: 40px;
+        height: 40px;
+        right: 8px;
+        font-size: 18px;
+    }
+
+    .login-card .btn {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 24px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .login-note {
+        margin-top: 22px;
+        font-size: 14px;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .login-foot {
+        margin-top: 22px;
+        font-size: 13px;
+        text-align: center;
+    }
+}
+
 </style>
 </head>
 

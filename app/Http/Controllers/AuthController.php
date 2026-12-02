@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
@@ -45,12 +46,23 @@ public function register(Request $request)
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $throttleKey = 'login:' . strtolower($request->input('email')) . '|' . $request->ip();
+
+if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+    throw ValidationException::withMessages([
+        'email' => 'Too many login attempts. Please try again in '
+            . RateLimiter::availableIn($throttleKey) . ' seconds.',
+    ]);
+}
 
         if (!Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages([
-                'email' => 'The provided login details do not match our records.',
-            ]);
-        }
+    RateLimiter::hit($throttleKey, 60);
+
+    throw ValidationException::withMessages([
+        'email' => 'The provided login details do not match our records.',
+    ]);
+}
+RateLimiter::clear($throttleKey);
 
         $request->session()->regenerate();
 
