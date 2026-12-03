@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', $document->document_number)
@@ -12,14 +11,14 @@
         : null;
 
     $fileUrl = $document->file_path
-    ? route('documents.attachment', $document)
-    : null;
+        ? route('documents.attachment', $document)
+        : null;
 @endphp
 
 <style>
     .preview-frame {
         width: 100%;
-        height: 650px;
+        min-height: 400px;
         border: 1px solid #e2e8f0;
         border-radius: 10px;
         background: #f8fafc;
@@ -27,11 +26,11 @@
 
     .preview-image {
         display: block;
+        width: auto;
         max-width: 100%;
         max-height: 650px;
         margin: 0 auto;
         object-fit: contain;
-        border-radius: 8px;
     }
 
     .archive-record {
@@ -39,6 +38,7 @@
         border: 1px solid #e2e8f0;
         border-radius: 12px;
         background: white;
+        color: #0f172a;
     }
 
     .record-header {
@@ -61,13 +61,15 @@
 
     .record-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px;
     }
 
     .record-field {
+        min-width: 0;
         border-bottom: 1px solid #e2e8f0;
         padding-bottom: 10px;
+        overflow-wrap: anywhere;
     }
 
     .record-field small {
@@ -90,6 +92,33 @@
         border-top: 1px solid #cbd5e1;
         color: #64748b;
         font-size: 12px;
+    }
+
+    .preview-message {
+        padding: 24px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .preview-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    @media (max-width: 700px) {
+        .record-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .archive-record {
+            padding: 18px;
+        }
+
+        .preview-frame {
+            min-height: 300px;
+        }
     }
 
     @media print {
@@ -116,14 +145,9 @@
             display: none !important;
         }
     }
-
-    @media (max-width: 700px) {
-        .record-grid {
-            grid-template-columns: 1fr;
-        }
-    }
 </style>
 
+{{-- PAGE HEADING --}}
 <div class="page-toolbar no-print">
     <div>
         <a class="back-link" href="{{ route('documents.index') }}">
@@ -134,27 +158,25 @@
         <p class="muted">{{ $document->document_number }}</p>
     </div>
 
-    
-@if(auth()->user()->role === 'admin')
-    <div style="display: flex; gap: 10px;">
-        <a class="btn primary"
-           href="{{ route('documents.edit', $document) }}">
-            Edit record
-        </a>
+    @if(auth()->user()->role === 'admin')
+        <div class="preview-actions">
+            <a class="btn primary"
+               href="{{ route('documents.edit', $document) }}">
+                Edit record
+            </a>
 
-        <form action="{{ route('documents.destroy', $document) }}"
-              method="POST"
-              onsubmit="return confirm('Are you sure you want to delete this document?');">
-            @csrf
-            @method('DELETE')
+            <form action="{{ route('documents.destroy', $document) }}"
+                  method="POST"
+                  onsubmit="return confirm('Are you sure you want to delete this document?');">
+                @csrf
+                @method('DELETE')
 
-            <button type="submit" class="btn danger">
-                Delete document
-            </button>
-        </form>
-    </div>
-@endif
-
+                <button type="submit" class="btn danger">
+                    Delete document
+                </button>
+            </form>
+        </div>
+    @endif
 </div>
 
 {{-- ORIGINAL DIGITAL FILE PREVIEW --}}
@@ -166,12 +188,14 @@
         </div>
 
         @if($fileUrl)
-            <a class="btn light"
-               href="{{ $fileUrl }}"
-               target="_blank"
-               rel="noopener">
-                Open original file ↗
-            </a>
+            <div class="preview-actions">
+                <a class="btn light"
+                   href="{{ $fileUrl }}"
+                   target="_blank"
+                   rel="noopener">
+                    Open Original File ↗
+                </a>
+            </div>
         @endif
     </div>
 
@@ -181,91 +205,101 @@
         </p>
 
     @elseif($extension === 'pdf')
-        <div id="pdf-preview" class="preview-frame"
-     style="height: 750px; overflow-y: auto; background: #e5e7eb; padding: 20px;">
-    <p id="pdf-loading" style="text-align:center;">
-        Loading PDF preview...
-    </p>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+        <div id="pdf-preview"
+             class="preview-frame"
+             style="height: 750px; overflow-y: auto; padding: 15px; background: #e5e7eb;">
 
-<script>
-document.addEventListener('DOMContentLoaded', async function () {
-    const url = @json($fileUrl);
+            <p id="pdf-loading" class="preview-message">
+                Loading PDF preview...
+            </p>
+        </div>
 
-    const container = document.getElementById('pdf-preview');
-    const loading = document.getElementById('pdf-loading');
-
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-    try {
-        const pdf = await pdfjsLib.getDocument(url).promise;
-
-        loading.remove();
-
-        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-            const page = await pdf.getPage(pageNumber);
-
-            const viewport = page.getViewport({ scale: 1.2 });
-
-            const canvas = document.createElement('canvas');
-            const context = canvas.getContext('2d');
-
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-
-            canvas.style.display = 'block';
-            canvas.style.margin = '0 auto 20px';
-            canvas.style.maxWidth = '100%';
-            canvas.style.height = 'auto';
-            canvas.style.background = 'white';
-
-            container.appendChild(canvas);
-
-            await page.render({
-                canvasContext: context,
-                viewport: viewport
-            }).promise;
-        }
-    } catch (error) {
-        loading.textContent =
-            'Unable to display PDF preview. Please use Open original file.';
-        console.error('PDF preview error:', error);
-    }
-});
-</script>
-
-    @elseif(in_array($extension, ['jpg', 'jpeg', 'png']))
-    <div style="padding: 20px; background: #f8fafc; text-align: center;">
-
-        <img
-            src="{{ $fileUrl }}"
-            alt="Original scanned document"
-            class="preview-image"
-            style="width: auto; height: auto; max-width: 100%; max-height: 650px; object-fit: contain;"
-            onerror="this.style.display='none'; document.getElementById('image-preview-error').style.display='block';">
-
-        <p id="image-preview-error"
-           style="display: none; color: #dc2626; padding: 20px;">
-            Unable to display the image preview.
-            Please use Open original file.
+        <p id="pdf-error"
+           class="preview-message"
+           style="display: none; color: #dc2626;">
+            Unable to display the PDF preview. Please use Open Original File.
         </p>
 
-    </div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', async function () {
+                const url = @json($fileUrl);
+                const container = document.getElementById('pdf-preview');
+                const loading = document.getElementById('pdf-loading');
+                const errorMessage = document.getElementById('pdf-error');
+
+                try {
+                    if (typeof pdfjsLib === 'undefined') {
+                        throw new Error('PDF viewer library could not be loaded.');
+                    }
+
+                    pdfjsLib.GlobalWorkerOptions.workerSrc =
+                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+                    const pdf = await pdfjsLib.getDocument({
+                        url: url,
+                        withCredentials: true
+                    }).promise;
+
+                    loading.remove();
+
+                    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                        const page = await pdf.getPage(pageNumber);
+                        const viewport = page.getViewport({ scale: 1.2 });
+
+                        const canvas = document.createElement('canvas');
+                        const context = canvas.getContext('2d');
+
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+
+                        canvas.style.display = 'block';
+                        canvas.style.margin = '0 auto 20px';
+                        canvas.style.maxWidth = '100%';
+                        canvas.style.height = 'auto';
+                        canvas.style.background = 'white';
+
+                        container.appendChild(canvas);
+
+                        await page.render({
+                            canvasContext: context,
+                            viewport: viewport
+                        }).promise;
+                    }
+                } catch (error) {
+                    console.error('PDF preview error:', error);
+
+                    loading.style.display = 'none';
+                    errorMessage.style.display = 'block';
+                }
+            });
+        </script>
+
+    @elseif(in_array($extension, ['jpg', 'jpeg', 'png']))
+        <div style="padding: 20px; background: #f8fafc; text-align: center;">
+            <img
+                src="{{ $fileUrl }}"
+                alt="Original scanned document"
+                class="preview-image"
+                onerror="this.style.display='none'; document.getElementById('image-preview-error').style.display='block';"
+            >
+
+            <p id="image-preview-error"
+               style="display: none; color: #dc2626; padding: 20px;">
+                Unable to display the image preview. Please use Open Original File.
+            </p>
+        </div>
 
     @else
-        <div style="padding: 20px;">
+        <div class="preview-message">
             <p>
-                This file type cannot be displayed directly in the browser.
+                This file type cannot be previewed directly in most browsers.
             </p>
 
-            <a class="btn light"
-               href="{{ $fileUrl }}"
-               target="_blank"
-               rel="noopener">
-                Open or download attachment
-            </a>
+            <p style="margin-top: 10px;">
+                Use Open Original File to access the attachment.
+            </p>
         </div>
     @endif
 </div>
@@ -280,9 +314,10 @@ document.addEventListener('DOMContentLoaded', async function () {
             </p>
         </div>
 
-        <button class="btn primary" type="button"
+        <button class="btn primary"
+                type="button"
                 onclick="window.print()">
-            Print archive record
+            Print Archive Record
         </button>
     </div>
 
@@ -290,6 +325,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         <div class="record-header">
             <h2>DOCUARCH</h2>
             <p>DOCUMENT ARCHIVING SYSTEM</p>
+
             <h3 style="margin-top: 15px; font-weight: 700;">
                 DIGITAL ARCHIVE RECORD
             </h3>
@@ -369,7 +405,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 <div class="panel no-print">
     <div class="panel-heading">
         <div>
-            <h3>Archive history</h3>
+            <h3>Archive History</h3>
             <p class="muted">Recorded actions for this document</p>
         </div>
     </div>
@@ -381,10 +417,12 @@ document.addEventListener('DOMContentLoaded', async function () {
 
                 <div>
                     <strong>{{ $log->action }}</strong>
+
                     <p>
                         {{ $log->user?->name ?? 'User' }}
                         · {{ $log->details }}
                     </p>
+
                     <small>
                         {{ $log->created_at->format('M d, Y h:i A') }}
                     </small>

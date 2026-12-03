@@ -55,6 +55,7 @@ class DocumentSubmissionController extends Controller
         ]);
 
         $data['user_id'] = $request->user()->id;
+
         $data['file_path'] = $request->file('attachment')
             ->store('submissions', 'local');
 
@@ -174,40 +175,48 @@ class DocumentSubmissionController extends Controller
     }
 
     // Secure attachment access
-    
-public function attachment(Request $request, DocumentSubmission $submission)
-{
-    $user = $request->user();
+    public function attachment(Request $request, DocumentSubmission $submission)
+    {
+        $user = $request->user();
 
-    if (!$user) {
-        abort(403, 'You must be logged in.');
+        abort_unless($user, 403, 'You must be logged in.');
+
+        $isOwner = (int) $submission->user_id === (int) $user->id;
+
+        $isReviewer = in_array(
+            strtolower(trim($user->role ?? '')),
+            ['admin', 'personnel'],
+            true
+        );
+
+        abort_unless(
+            $isOwner || $isReviewer,
+            403,
+            'You are not authorized to access this attachment.'
+        );
+
+        $disk = Storage::disk('local');
+
+        abort_unless(
+            $submission->file_path && $disk->exists($submission->file_path),
+            404,
+            'Attachment not found.'
+        );
+
+        $path = $disk->path($submission->file_path);
+
+        $mimeType = mime_content_type($path) ?: 'application/octet-stream';
+
+        // Clear accidental output before sending the attachment.
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        return response()->file($path, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
-
-    $isOwner = (int) $submission->user_id === (int) $user->id;
-
-    $isReviewer = in_array(
-        strtolower(trim($user->role ?? '')),
-        ['admin', 'personnel'],
-        true
-    );
-
-    abort_unless(
-        $isOwner || $isReviewer,
-        403,
-        'You are not authorized to access this attachment.'
-    );
-
-    abort_unless(
-        $submission->file_path &&
-        Storage::disk('local')->exists($submission->file_path),
-        404,
-        'Attachment not found.'
-    );
-
-        return response()->download(
-        Storage::disk('local')->path($submission->file_path),
-        basename($submission->file_path),
-        ['Cache-Control' => 'private, no-store']
-    );
-}
 }

@@ -1,5 +1,4 @@
-
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 
@@ -33,44 +32,37 @@ export default function Index({ documents, summary, filters }) {
 
         const date = new Date(`${value.split('T')[0]}T00:00:00`);
 
-        return date.toLocaleDateString('en-US', {
+        return date.toLocaleDateString('en-PH', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
+            timeZone: 'Asia/Manila',
         });
     }
 
     return (
         <AppLayout title="Reports">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-800">
-                        Reports and Summaries
-                    </h1>
-                    <p className="mt-1 text-gray-600">
-                        View and summarize archived documents.
-                    </p>
-                </div>
+            {/* PAGE HEADING */}
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold text-gray-800 sm:text-3xl">
+                    Reports and Summaries
+                </h1>
 
-                <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-                >
-                    Print Report
-                </button>
+                <p className="mt-1 text-sm text-gray-600 sm:text-base">
+                    View and summarize archived documents.
+                </p>
             </div>
 
-            {/* Summary Cards */}
-            <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* SUMMARY CARDS */}
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:gap-5 lg:grid-cols-4">
                 <SummaryCard title="Total Documents" value={summary.total} />
                 <SummaryCard title="Letters" value={summary.letter} />
                 <SummaryCard title="Clearance Forms" value={summary.clearance} />
                 <SummaryCard title="Reports" value={summary.report} />
             </div>
 
-            {/* Filters */}
-            <section className="mb-6 rounded-xl bg-white p-6 shadow-sm print:hidden">
+            {/* FILTERS */}
+            <section className="mb-6 rounded-xl bg-white p-4 shadow-sm sm:p-6">
                 <h2 className="mb-4 text-lg font-semibold text-gray-800">
                     Filter Report
                 </h2>
@@ -85,7 +77,7 @@ export default function Index({ documents, summary, filters }) {
                             <select
                                 value={type}
                                 onChange={(e) => setType(e.target.value)}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base"
                             >
                                 <option value="">All Types</option>
                                 <option value="letter">Letter</option>
@@ -103,7 +95,7 @@ export default function Index({ documents, summary, filters }) {
                                 type="date"
                                 value={from}
                                 onChange={(e) => setFrom(e.target.value)}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base"
                             />
                         </div>
 
@@ -116,14 +108,14 @@ export default function Index({ documents, summary, filters }) {
                                 type="date"
                                 value={to}
                                 onChange={(e) => setTo(e.target.value)}
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2 text-base"
                             />
                         </div>
 
                         <div className="flex items-end gap-2">
                             <button
                                 type="submit"
-                                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                                className="min-h-11 flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
                             >
                                 Apply
                             </button>
@@ -131,7 +123,7 @@ export default function Index({ documents, summary, filters }) {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                                className="min-h-11 flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
                             >
                                 Clear
                             </button>
@@ -140,18 +132,20 @@ export default function Index({ documents, summary, filters }) {
                 </form>
             </section>
 
-            {/* Documents Table */}
+            {/* ARCHIVED DOCUMENT RECORDS */}
             <section className="overflow-hidden rounded-xl bg-white shadow-sm">
-                <div className="border-b p-6">
-                    <h2 className="text-xl font-semibold text-gray-800">
+                <div className="border-b p-4 sm:p-6">
+                    <h2 className="text-lg font-semibold text-gray-800 sm:text-xl">
                         Archived Document Records
                     </h2>
+
                     <p className="mt-1 text-sm text-gray-500">
                         {documents.total} matching records
                     </p>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* DESKTOP TABLE */}
+                <div className="hidden overflow-x-auto md:block">
                     <table className="w-full text-left text-sm">
                         <thead className="bg-gray-50 text-gray-600">
                             <tr>
@@ -160,7 +154,7 @@ export default function Index({ documents, summary, filters }) {
                                 <th className="p-4">TYPE</th>
                                 <th className="p-4">SENDER</th>
                                 <th className="p-4">DOCUMENT DATE</th>
-                                <th className="p-4 print:hidden">ACTION</th>
+                                <th className="p-4">ACTION</th>
                             </tr>
                         </thead>
 
@@ -177,21 +171,26 @@ export default function Index({ documents, summary, filters }) {
                                         <td className="p-4 font-medium text-gray-800">
                                             {document.document_number}
                                         </td>
+
                                         <td className="p-4">{document.title}</td>
+
                                         <td className="p-4 capitalize">
                                             {document.document_type}
                                         </td>
+
                                         <td className="p-4">{document.sender}</td>
+
                                         <td className="p-4">
                                             {formatDate(document.document_date)}
                                         </td>
-                                        <td className="p-4 print:hidden">
-                                            <Link
+
+                                        <td className="p-4">
+                                            <a
                                                 href={`/documents/${document.id}`}
                                                 className="font-semibold text-blue-600 hover:underline"
                                             >
                                                 View
-                                            </Link>
+                                            </a>
                                         </td>
                                     </tr>
                                 ))
@@ -200,7 +199,61 @@ export default function Index({ documents, summary, filters }) {
                     </table>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 text-sm print:hidden">
+                {/* MOBILE DOCUMENT CARDS */}
+                <div className="space-y-3 p-4 md:hidden">
+                    {documents.data.length === 0 ? (
+                        <p className="py-8 text-center text-sm text-gray-500">
+                            No archived documents found.
+                        </p>
+                    ) : (
+                        documents.data.map((document) => (
+                            <div
+                                key={document.id}
+                                className="rounded-xl border border-gray-200 bg-white p-4"
+                            >
+                                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
+                                        {document.document_type}
+                                    </span>
+
+                                    <span className="break-all text-xs text-gray-500">
+                                        {document.document_number}
+                                    </span>
+                                </div>
+
+                                <h3 className="break-words text-base font-semibold text-gray-800">
+                                    {document.title}
+                                </h3>
+
+                                <div className="mt-3 space-y-2 text-sm">
+                                    <p className="break-words text-gray-600">
+                                        <span className="font-medium text-gray-700">
+                                            Sender:
+                                        </span>{' '}
+                                        {document.sender}
+                                    </p>
+
+                                    <p className="text-gray-600">
+                                        <span className="font-medium text-gray-700">
+                                            Document date:
+                                        </span>{' '}
+                                        {formatDate(document.document_date)}
+                                    </p>
+                                </div>
+
+                                <a
+                                    href={`/documents/${document.id}`}
+                                    className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                                >
+                                    View Document
+                                </a>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* PAGINATION */}
+                <div className="flex flex-col items-start justify-between gap-3 border-t p-4 text-sm sm:flex-row sm:items-center">
                     <p className="text-gray-500">
                         Showing {documents.from || 0} to {documents.to || 0} of {documents.total} records
                     </p>
@@ -228,9 +281,9 @@ export default function Index({ documents, summary, filters }) {
 
 function SummaryCard({ title, value }) {
     return (
-        <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-gray-500">{title}</p>
-            <p className="mt-2 text-3xl font-bold text-gray-900">
+        <div className="rounded-xl bg-white p-4 shadow-sm sm:p-6">
+            <p className="text-xs text-gray-500 sm:text-sm">{title}</p>
+            <p className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
                 {value}
             </p>
         </div>
