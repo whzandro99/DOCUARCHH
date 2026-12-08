@@ -1,12 +1,17 @@
 * text=auto eol=lf
 
+# PHP source files
+*.php linguist-language=PHP diff=php
+
+# Blade templates
 *.blade.php linguist-language=HTML diff=html
+
+# Other file types
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
-*.php diff=php
 
+# Export settings
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
-resources/views/app.blade.php linguist-language=HTML
