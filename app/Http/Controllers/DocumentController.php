@@ -46,9 +46,7 @@ class DocumentController extends Controller
 
 public function create()
 {
-    $document = new \App\Models\Document();
-
-    return view('documents.create', compact('document'));
+    return Inertia::render('Documents/Create');
 }
 
     public function store(Request $request)
@@ -109,19 +107,33 @@ public function create()
 public function show(Document $document)
 {
     ArchiveLog::create([
-            'document_id' => $document->id, 'user_id' => auth()->id(),
-            'action' => 'Retrieved', 'details' => 'Document record viewed.',
-        ]);
-        $document->load(['logs.user', 'creator']);
+        'document_id' => $document->id,
+        'user_id' => auth()->id(),
+        'action' => 'Retrieved',
+        'details' => 'Document record viewed.',
+    ]);
 
-        return view('documents.show', compact('document'));
-    }
+    $document->load(['logs.user', 'creator']);
+
+    return Inertia::render('Documents/Show', [
+        'document' => array_merge(
+            $document->toArray(),
+            [
+                'can_edit' => auth()->user()->role === 'admin',
+            ]
+        ),
+        'flash' => [
+            'success' => session('success'),
+        ],
+    ]);
+}
 
     public function edit(Document $document)
-    {
-        return view('documents.edit', compact('document'));
-    }
-
+{
+    return Inertia::render('Documents/Edit', [
+        'document' => $document,
+    ]);
+}
     public function update(Request $request, Document $document)
     {
         $data = $this->validated($request, true);
