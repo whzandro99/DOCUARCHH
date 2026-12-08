@@ -2,9 +2,62 @@
 import AppLayout from '../Layouts/AppLayout';
 import { usePage } from '@inertiajs/react';
 
-export default function Dashboard({ counts, recentDocuments, recentLogs }) {
+export default function Dashboard({
+    counts = {},
+    recentDocuments = [],
+    recentLogs = [],
+}) {
     const { auth } = usePage().props;
     const role = auth?.user?.role;
+
+    const documentCounts = [
+        {
+            title: 'Letters',
+            value: Number(counts.letter) || 0,
+            color: '#2563eb',
+            light: 'bg-blue-100 text-blue-700',
+        },
+        {
+            title: 'Clearance Forms',
+            value: Number(counts.clearance) || 0,
+            color: '#0f2d5c',
+            light: 'bg-slate-200 text-slate-800',
+        },
+        {
+            title: 'Reports',
+            value: Number(counts.report) || 0,
+            color: '#60a5fa',
+            light: 'bg-sky-100 text-sky-700',
+        },
+    ];
+
+    const totalDocuments = documentCounts.reduce(
+        (total, item) => total + item.value,
+        0
+    );
+
+    const circumference = 2 * Math.PI * 42;
+
+    let accumulated = 0;
+
+    const chartSegments = documentCounts.map((item) => {
+        const percentage = totalDocuments > 0
+            ? (item.value / totalDocuments) * 100
+            : 0;
+
+        const length = (percentage / 100) * circumference;
+
+        const segment = {
+            ...item,
+            percentage,
+            length,
+            offset: accumulated,
+        };
+
+        accumulated += length;
+
+        return segment;
+    });
 
     return (
         <AppLayout title="Dashboard">
@@ -31,15 +84,132 @@ export default function Dashboard({ counts, recentDocuments, recentLogs }) {
             </div>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-                <SummaryCard title="Total documents" value={counts.all} />
-                <SummaryCard title="Letters" value={counts.letter} />
-                <SummaryCard title="Clearance forms" value={counts.clearance} />
-                <SummaryCard title="Reports" value={counts.report} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                <SummaryCard
+                    title="Total documents"
+                    value={counts.all ?? totalDocuments}
+                />
+                <SummaryCard
+                    title="Letters"
+                    value={counts.letter ?? 0}
+                />
+                <SummaryCard
+                    title="Clearance forms"
+                    value={counts.clearance ?? 0}
+                />
+                <SummaryCard
+                    title="Reports"
+                    value={counts.report ?? 0}
+                />
             </div>
 
             {/* Dashboard Sections */}
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+                {/* Document Distribution Pie Chart */}
+                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div className="mb-5">
+                        <h2 className="text-xl font-bold text-blue-950">
+                            Document distribution
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Breakdown of archived documents by type.
+                        </p>
+                    </div>
+
+                    {totalDocuments === 0 ? (
+                        <div className="flex min-h-52 flex-col items-center justify-center text-center">
+                            <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-3xl">
+                                📊
+                            </div>
+                            <p className="font-semibold text-blue-950">
+                                No documents yet
+                            </p>
+                            <p className="mt-1 text-sm text-slate-500">
+                                Your document distribution will appear here.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-around">
+                            {/* Donut Chart */}
+                            <div className="relative h-52 w-52 shrink-0">
+                                <svg
+                                    viewBox="0 0 100 100"
+                                    className="h-full w-full -rotate-90"
+                                    role="img"
+                                    aria-label={`Document distribution: ${documentCounts.map(item => `${item.title} ${item.value}`).join(', ')}`}
+                                >
+                                    <circle
+                                        cx="50"
+                                        cy="50"
+                                        r="42"
+                                        fill="none"
+                                        stroke="#e2e8f0"
+                                        strokeWidth="14"
+                                    />
+
+                                    {chartSegments.map((segment) => (
+                                        segment.value > 0 && (
+                                            <circle
+                                                key={segment.title}
+                                                cx="50"
+                                                cy="50"
+                                                r="42"
+                                                fill="none"
+                                                stroke={segment.color}
+                                                strokeWidth="14"
+                                                strokeDasharray={`${segment.length} ${circumference}`}
+                                                strokeDashoffset={-segment.offset}
+                                                strokeLinecap="butt"
+                                            />
+                                        )
+                                    ))}
+                                </svg>
+
+                                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span className="text-3xl font-bold text-blue-950">
+                                        {totalDocuments}
+                                    </span>
+                                    <span className="text-sm font-medium text-slate-500">
+                                        Total
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Chart Legend */}
+                            <div className="w-full space-y-4 sm:w-auto">
+                                {chartSegments.map((item) => (
+                                    <div
+                                        key={item.title}
+                                        className="flex items-center justify-between gap-5"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span
+                                                className="h-3.5 w-3.5 shrink-0 rounded-full"
+                                                style={{
+                                                    backgroundColor: item.color,
+                                                }}
+                                            />
+
+                                            <div>
+                                                <p className="text-sm font-semibold text-blue-950">
+                                                    {item.title}
+                                                </p>
+                                                <p className="text-xs text-slate-500">
+                                                    {item.value} documents
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <span className="text-sm font-bold text-blue-950">
+                                            {item.percentage.toFixed(1)}%
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </section>
 
                 {/* Recently Archived */}
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -119,7 +289,7 @@ export default function Dashboard({ counts, recentDocuments, recentLogs }) {
                 </section>
 
                 {/* Archive Activity */}
-                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
                     <h2 className="mb-4 text-xl font-bold text-blue-950">
                         Archive activity
                     </h2>
