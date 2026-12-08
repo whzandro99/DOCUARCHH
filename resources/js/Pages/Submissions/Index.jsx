@@ -33,7 +33,7 @@ export default function Index({ submissions }) {
                 {/* PAGE HEADING */}
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-800">
+                        <h1 className="text-2xl font-bold text-blue-950">
                             My Submissions
                         </h1>
                         <p className="mt-1 text-sm text-slate-500 sm:text-base">
@@ -43,17 +43,17 @@ export default function Index({ submissions }) {
 
                     <Link
                         href="/submissions/create"
-                        className="w-full rounded-lg bg-blue-700 px-5 py-3 text-center font-semibold text-white hover:bg-blue-800 sm:w-auto"
+                        className="w-full rounded-lg bg-blue-950 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-900 sm:w-auto"
                     >
                         + Submit Document
                     </Link>
                 </div>
 
                 {/* SUBMISSIONS LIST */}
-                <div className="overflow-hidden rounded-xl bg-white shadow">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                     {records.length === 0 ? (
                         <div className="p-10 text-center">
-                            <h2 className="text-lg font-semibold text-slate-700">
+                            <h2 className="text-lg font-semibold text-blue-950">
                                 No submissions yet
                             </h2>
                             <p className="mt-2 text-slate-500">
@@ -65,7 +65,7 @@ export default function Index({ submissions }) {
                             {/* DESKTOP TABLE */}
                             <div className="hidden overflow-x-auto md:block">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="bg-slate-50 text-slate-600">
+                                    <thead className="bg-blue-950 text-white">
                                         <tr>
                                             <th className="p-4">Document</th>
                                             <th className="p-4">Type</th>
@@ -77,8 +77,11 @@ export default function Index({ submissions }) {
 
                                     <tbody className="divide-y divide-slate-100">
                                         {records.map((submission) => (
-                                            <tr key={submission.id}>
-                                                <td className="break-words p-4 font-medium text-slate-800">
+                                            <tr
+                                                key={submission.id}
+                                                className="transition hover:bg-blue-50/50"
+                                            >
+                                                <td className="break-words p-4 font-medium text-blue-950">
                                                     {submission.title}
                                                 </td>
                                                 <td className="p-4 capitalize text-slate-600">
@@ -106,15 +109,15 @@ export default function Index({ submissions }) {
                                 {records.map((submission) => (
                                     <div
                                         key={submission.id}
-                                        className="rounded-xl border border-slate-200 p-4"
+                                        className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200"
                                     >
-                                        <h3 className="break-words text-base font-semibold text-slate-800">
+                                        <h3 className="break-words text-base font-semibold text-blue-950">
                                             {submission.title}
                                         </h3>
 
                                         <div className="mt-3 space-y-3 text-sm">
                                             <p className="text-slate-600">
-                                                <span className="font-semibold text-slate-700">
+                                                <span className="font-semibold text-blue-950">
                                                     Type:
                                                 </span>{' '}
                                                 <span className="capitalize">
@@ -123,14 +126,14 @@ export default function Index({ submissions }) {
                                             </p>
 
                                             <p className="break-words text-slate-600">
-                                                <span className="font-semibold text-slate-700">
+                                                <span className="font-semibold text-blue-950">
                                                     Date Submitted:
                                                 </span>{' '}
                                                 {formatDate(submission.created_at)}
                                             </p>
 
                                             <div className="text-slate-600">
-                                                <span className="font-semibold text-slate-700">
+                                                <span className="font-semibold text-blue-950">
                                                     Status:
                                                 </span>{' '}
                                                 <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle[submission.status] || 'bg-slate-100 text-slate-700'}`}>
@@ -139,7 +142,7 @@ export default function Index({ submissions }) {
                                             </div>
 
                                             <p className="break-words text-slate-600">
-                                                <span className="font-semibold text-slate-700">
+                                                <span className="font-semibold text-blue-950">
                                                     Review Notes:
                                                 </span>{' '}
                                                 {submission.review_notes || '—'}
@@ -160,10 +163,10 @@ export default function Index({ submissions }) {
                                 key={index}
                                 href={link.url || '#'}
                                 preserveScroll
-                                className={`rounded border px-3 py-2 text-sm ${
+                                className={`rounded-lg border px-3 py-2 text-sm transition ${
                                     link.active
-                                        ? 'border-blue-700 bg-blue-700 text-white'
-                                        : 'bg-white text-slate-700'
+                                        ? 'border-blue-950 bg-blue-950 text-white'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
                                 } ${!link.url ? 'pointer-events-none opacity-50' : ''}`}
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                             />

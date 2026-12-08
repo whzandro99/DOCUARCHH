@@ -11,41 +11,43 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
     const [menuOpen, setMenuOpen] = useState(false);
 
     const linkStyle = (path) =>
-        `block rounded-lg px-4 py-3 text-sm font-medium transition ${
+        `block rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
             url.startsWith(path)
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-300 hover:bg-slate-800'
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-950/20'
+                : 'text-slate-300 hover:bg-blue-900 hover:text-white'
         }`;
 
     const closeMenu = () => setMenuOpen(false);
 
     return (
-        <div className="flex min-h-screen bg-gray-100">
+        <div className="flex min-h-screen bg-slate-50">
 
             {/* Mobile Overlay */}
             {menuOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-black/50 md:hidden"
+                    className="fixed inset-0 z-40 bg-blue-950/60 md:hidden"
                     onClick={closeMenu}
                 />
             )}
 
             {/* Sidebar */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col overflow-y-auto bg-slate-900 text-white transition-transform duration-300 md:sticky md:top-0 md:z-30 md:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col overflow-y-auto bg-blue-950 text-white shadow-xl transition-transform duration-300 md:sticky md:top-0 md:z-30 md:translate-x-0 ${
                     menuOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
                 {/* Logo */}
-                <div className="flex items-center justify-between border-b border-slate-700 p-6">
+                <div className="flex items-center justify-between border-b border-blue-900 p-6">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-xl font-bold">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-xl font-bold shadow-lg">
                             D
                         </div>
 
                         <div>
-                            <h1 className="text-lg font-bold">DOCUARCH</h1>
-                            <p className="text-xs text-slate-400">
+                            <h1 className="text-lg font-bold tracking-wide">
+                                DOCUARCH
+                            </h1>
+                            <p className="text-xs text-blue-200">
                                 Document Archiving System
                             </p>
                         </div>
@@ -55,7 +57,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                     <button
                         type="button"
                         onClick={closeMenu}
-                        className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 md:hidden"
+                        className="rounded-lg p-2 text-slate-300 transition hover:bg-blue-900 hover:text-white md:hidden"
                         aria-label="Close navigation menu"
                     >
                         ✕
@@ -64,7 +66,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
 
                 {/* Navigation */}
                 <nav className="flex-1 p-4">
-                    <p className="mb-3 px-3 text-xs font-semibold tracking-wider text-slate-400">
+                    <p className="mb-3 px-3 text-xs font-semibold tracking-wider text-blue-300">
                         WORKSPACE
                     </p>
 
@@ -92,38 +94,40 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                         >
                             Documents
                         </Link>
+
                         {/* Requester Submission Links */}
-{role === 'requester' && (
-    <>
-        <Link
-            href="/submissions"
-            onClick={closeMenu}
-            className={linkStyle('/submissions')}
-        >
-            My Submissions
-        </Link>
+                        {role === 'requester' && (
+                            <>
+                                <Link
+                                    href="/submissions"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/submissions')}
+                                >
+                                    My Submissions
+                                </Link>
 
-        <Link
-            href="/submissions/create"
-            onClick={closeMenu}
-            className={linkStyle('/submissions/create')}
-        >
-            Submit Document
-        </Link>
-    </>
-)}
+                                <Link
+                                    href="/submissions/create"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/submissions/create')}
+                                >
+                                    Submit Document
+                                </Link>
+                            </>
+                        )}
 
-{/* Admin and Personnel Review Link */}
-{(role === 'admin' || role === 'personnel') && (
-    <Link
-        href="/submissions/review"
-        onClick={closeMenu}
-        className={linkStyle('/submissions/review')}
-    >
-        Review Submissions
-    </Link>
-)}
+                        {/* Admin and Personnel Review Link */}
+                        {(role === 'admin' || role === 'personnel') && (
+                            <Link
+                                href="/submissions/review"
+                                onClick={closeMenu}
+                                className={linkStyle('/submissions/review')}
+                            >
+                                Review Submissions
+                            </Link>
+                        )}
 
+                        {/* Reports */}
                         {(role === 'admin' || role === 'personnel') && (
                             <Link
                                 href="/reports"
@@ -134,6 +138,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                             </Link>
                         )}
 
+                        {/* User Management */}
                         {role === 'admin' && (
                             <Link
                                 href="/users"
@@ -147,16 +152,17 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                 </nav>
 
                 {/* User Information */}
-                <div className="border-t border-slate-700 p-5">
-                    <p className="break-words font-semibold">
+                <div className="border-t border-blue-900 p-5">
+                    <p className="break-words font-semibold text-white">
                         {auth?.user?.name || 'User'}
                     </p>
 
-                    <p className="mb-4 text-xs capitalize text-slate-400">
+                    <p className="mb-4 text-xs capitalize text-blue-200">
                         {auth?.user?.role || 'Requester'}
                     </p>
 
                     <button
+                        type="button"
                         onClick={() =>
                             router.post('/logout', {}, {
                                 onFinish: () => {
@@ -164,7 +170,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                                 },
                             })
                         }
-                        className="w-full rounded-lg border border-slate-600 px-4 py-2 text-left text-sm font-medium text-slate-300 hover:bg-red-600 hover:text-white"
+                        className="w-full rounded-lg border border-blue-800 px-4 py-2 text-left text-sm font-medium text-blue-100 transition hover:border-red-500 hover:bg-red-600 hover:text-white"
                     >
                         Sign Out
                     </button>
@@ -175,13 +181,13 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
             <div className="flex min-w-0 flex-1 flex-col">
 
                 {/* Header */}
-                <header className="flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-4 sm:px-6 md:px-8 md:py-5">
+                <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6 md:px-8 md:py-5">
 
                     {/* Mobile Hamburger */}
                     <button
                         type="button"
                         onClick={() => setMenuOpen(true)}
-                        className="rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-100 md:hidden"
+                        className="rounded-lg border border-slate-200 p-2 text-blue-950 transition hover:bg-blue-50 md:hidden"
                         aria-label="Open navigation menu"
                         aria-expanded={menuOpen}
                     >
@@ -189,24 +195,25 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                     </button>
 
                     <div className="min-w-0">
-                        <p className="hidden text-xs font-semibold tracking-wider text-gray-500 sm:block">
-                            DOCUMENT RECORDS MANAGEMENT
+                        <p className="hidden text-xs font-semibold tracking-wider text-blue-600 sm:block">
+                            DOCUMENT ARCHIVING SYSTEM
                         </p>
 
-                        <h2 className="text-lg font-bold text-gray-800 sm:mt-1 sm:text-xl">
+                        <h2 className="mt-1 text-lg font-bold text-blue-950 sm:text-xl">
                             {title}
                         </h2>
                     </div>
                 </header>
 
                 {/* Page Content */}
-                <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+                <main className="min-w-0 flex-1 bg-slate-50 p-4 sm:p-6 md:p-8">
                     {children}
                 </main>
 
                 {/* Footer */}
-                <footer className="border-t bg-white px-4 py-4 text-center text-xs text-gray-500 sm:px-6 sm:text-sm md:px-8">
-                    DOCUARCH · Document Archiving System
+                <footer className="border-t border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-500 sm:px-6 sm:text-sm md:px-8">
+                    DOCUARCH <span className="mx-1 text-blue-600">·</span>
+                    Document Archiving System
                 </footer>
             </div>
         </div>

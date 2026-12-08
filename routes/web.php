@@ -1,6 +1,5 @@
-
 <?php
-
+use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -8,11 +7,11 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DocumentSubmissionController;
-use Inertia\Inertia;
+
 
 // Homepage
 Route::get('/', function () {
-    return redirect()->route('login');
+    return Inertia::render('Landing');
 });
 
 // Public pages
