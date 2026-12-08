@@ -1,6 +1,6 @@
 # DOCUARCH — Document Archiving System
 
-**Technology:** Laravel, PHP, MySQL, HTML, CSS, and JavaScript
+**Technology:** ReactJs, PHP, MySQL, HTML, CSS, and JavaScript
 
 DOCUARCH is a web-based Document Archiving System designed to help offices organize, store, search, retrieve, and manage archived documents digitally.
 
