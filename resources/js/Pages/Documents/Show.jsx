@@ -7,7 +7,9 @@ export default function Show({
     flash,
     role,
     can_download,
+    can_print,
     download_request,
+    print_request,
     watermark,
 }) {
     const extension = document.file_path
@@ -30,6 +32,19 @@ export default function Show({
             {},
             { preserveScroll: true }
         );
+    };
+
+    const requestPrint = () => {
+        router.post(
+            `/documents/${document.id}/print-request`,
+            {},
+            { preserveScroll: true }
+        );
+    };
+
+    const handlePrint = () => {
+        if (!can_print) return;
+        window.print();
     };
 
     const formatDate = (date) => {
@@ -79,12 +94,25 @@ export default function Show({
                             </a>
                         )}
 
-                        <button
-                            onClick={() => window.print()}
-                            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                            Print Archive Record
-                        </button>
+                        {/* Admin and Personnel: direct print */}
+                        {!isRequester && can_print && (
+                            <button
+                                onClick={handlePrint}
+                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Print Archive Record
+                            </button>
+                        )}
+
+                        {/* Requester: print only after approval */}
+                        {isRequester && can_print && (
+                            <button
+                                onClick={handlePrint}
+                                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                            >
+                                Print Archive Record
+                            </button>
+                        )}
 
                         {document.can_edit && (
                             <Link
@@ -153,6 +181,54 @@ export default function Show({
                     </section>
                 )}
 
+                {/* Print permission */}
+                {isRequester && (
+                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <h2 className="text-lg font-bold text-slate-800">
+                            Archive Record Print Permission
+                        </h2>
+
+                        {print_request?.status === 'approved' ? (
+                            <div className="mt-3 rounded-lg bg-green-50 p-4 text-sm text-green-700">
+                                Your print request has been approved.
+                                You can now print this archive record.
+                            </div>
+                        ) : print_request?.status === 'pending' ? (
+                            <div className="mt-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+                                Your print request is waiting for review by Admin or Personnel.
+                            </div>
+                        ) : (
+                            <>
+                                {print_request?.status === 'rejected' && (
+                                    <div className="mt-3 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+                                        <p className="font-semibold">
+                                            Your previous print request was rejected.
+                                        </p>
+
+                                        {print_request.review_notes && (
+                                            <p className="mt-1">
+                                                Reason: {print_request.review_notes}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+
+                                <p className="mt-3 text-sm text-slate-600">
+                                    Printing this archive record requires approval
+                                    from Admin or Personnel.
+                                </p>
+
+                                <button
+                                    onClick={requestPrint}
+                                    className="mt-4 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                                >
+                                    Request Print Permission
+                                </button>
+                            </>
+                        )}
+                    </section>
+                )}
+
                 {/* Attachment Preview */}
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm print:hidden">
                     <h2 className="mb-4 text-lg font-bold text-slate-800">
@@ -203,6 +279,7 @@ export default function Show({
                             <p className="font-medium text-slate-700">
                                 Preview is not available for this file type.
                             </p>
+
                             <p className="mt-2 text-sm text-slate-500">
                                 {can_download
                                     ? 'You can download the original file using the button above.'

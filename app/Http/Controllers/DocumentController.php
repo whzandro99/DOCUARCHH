@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Document;
 use App\Models\ArchiveLog;
 use App\Models\DocumentDownloadRequest;
+use App\Models\DocumentPrintRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -134,12 +135,8 @@ class DocumentController extends Controller
 
         abort_unless($document->file_path, 404);
 
-        // Requesters must have an approved request for this document.
         if ($user->role === 'requester') {
-            $approved = DocumentDownloadRequest::where(
-                'document_id',
-                $document->id
-            )
+            $approved = DocumentDownloadRequest::where('document_id', $document->id)
                 ->where('requester_id', $user->id)
                 ->where('status', 'approved')
                 ->exists();
@@ -175,25 +172,25 @@ class DocumentController extends Controller
         $document->load(['logs.user', 'creator']);
 
         $downloadRequest = null;
+        $printRequest = null;
 
-        // Admin and Personnel can download originals.
-        $canDownload = in_array(
-            $user->role,
-            ['admin', 'personnel'],
-            true
-        );
+        $canDownload = in_array($user->role, ['admin', 'personnel'], true);
+        $canPrint = in_array($user->role, ['admin', 'personnel'], true);
 
-        // Requesters need approval for each document.
         if ($user->role === 'requester') {
-            $downloadRequest = DocumentDownloadRequest::where(
-                'document_id',
-                $document->id
-            )
+            $downloadRequest = DocumentDownloadRequest::where('document_id', $document->id)
                 ->where('requester_id', $user->id)
                 ->latest()
                 ->first();
 
             $canDownload = $downloadRequest?->status === 'approved';
+
+            $printRequest = DocumentPrintRequest::where('document_id', $document->id)
+                ->where('requester_id', $user->id)
+                ->latest()
+                ->first();
+
+            $canPrint = $printRequest?->status === 'approved';
         }
 
         return Inertia::render('Documents/Show', [
@@ -205,10 +202,15 @@ class DocumentController extends Controller
             ),
             'role' => $user->role,
             'can_download' => $canDownload,
+            'can_print' => $canPrint,
             'watermark' => $user->name . ' • ' . $document->document_number,
             'download_request' => $downloadRequest ? [
                 'status' => $downloadRequest->status,
                 'review_notes' => $downloadRequest->review_notes,
+            ] : null,
+            'print_request' => $printRequest ? [
+                'status' => $printRequest->status,
+                'review_notes' => $printRequest->review_notes,
             ] : null,
             'flash' => [
                 'success' => session('success'),

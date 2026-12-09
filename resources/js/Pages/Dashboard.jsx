@@ -9,6 +9,7 @@ export default function Dashboard({
 }) {
     const { auth } = usePage().props;
     const role = auth?.user?.role;
+    const userName = auth?.user?.name || 'DOCUARCH';
 
     const documentCounts = [
         {
@@ -65,7 +66,7 @@ export default function Dashboard({
             <div className="mb-6 flex flex-col items-stretch justify-between gap-4 sm:mb-8 sm:flex-row sm:items-center">
                 <div>
                     <h1 className="mb-2 text-2xl font-bold text-blue-950 sm:text-3xl">
-                        Good day, DOCUARCH!
+                        Good day, {userName}!
                     </h1>
 
                     <p className="text-slate-600">

@@ -10,6 +10,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DocumentSubmissionController;
 use App\Http\Controllers\DocumentDownloadRequestController;
+use App\Http\Controllers\DocumentPrintRequestController;
 
 // Homepage
 Route::get('/', function () {
@@ -67,7 +68,7 @@ Route::middleware('auth')->group(function () {
             ->name('documents.store');
     });
 
-    // Requester: submissions and download requests
+    // Requester: submissions, download requests, and print requests
     Route::middleware('role:requester')->group(function () {
 
         Route::get('/submissions', [DocumentSubmissionController::class, 'index'])
@@ -79,6 +80,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/submissions', [DocumentSubmissionController::class, 'store'])
             ->name('submissions.store');
 
+        // Download permission requests
         Route::post('/documents/{document}/download-request', [
             DocumentDownloadRequestController::class,
             'store'
@@ -88,6 +90,17 @@ Route::middleware('auth')->group(function () {
             DocumentDownloadRequestController::class,
             'myRequests'
         ])->name('download-requests.mine');
+
+        // Print permission requests
+        Route::post('/documents/{document}/print-request', [
+            DocumentPrintRequestController::class,
+            'store'
+        ])->name('print-requests.store');
+
+        Route::get('/my-print-requests', [
+            DocumentPrintRequestController::class,
+            'myRequests'
+        ])->name('print-requests.mine');
     });
 
     // Submission attachment
@@ -130,6 +143,22 @@ Route::middleware('auth')->group(function () {
             DocumentDownloadRequestController::class,
             'reject'
         ])->name('download-requests.reject');
+
+        // Manage document print requests
+        Route::get('/print-requests', [
+            DocumentPrintRequestController::class,
+            'index'
+        ])->name('print-requests.index');
+
+        Route::post('/print-requests/{printRequest}/approve', [
+            DocumentPrintRequestController::class,
+            'approve'
+        ])->name('print-requests.approve');
+
+        Route::post('/print-requests/{printRequest}/reject', [
+            DocumentPrintRequestController::class,
+            'reject'
+        ])->name('print-requests.reject');
     });
 
     // Admin only
