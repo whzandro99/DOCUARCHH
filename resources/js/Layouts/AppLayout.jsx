@@ -3,12 +3,20 @@ import { useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 
 export default function AppLayout({ children, title = 'DOCUARCH' }) {
-    const page = usePage();
-    const { url, props } = page;
+    const { url, props } = usePage();
     const auth = props?.auth;
-    const role = auth?.user?.role;
+
+    // Normalize role to avoid capitalization or whitespace issues.
+    const role = String(auth?.user?.role ?? '').trim().toLowerCase();
 
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const isAdmin = role === 'admin';
+    const isPersonnel = role === 'personnel';
+    const isRequester = role === 'requester';
+    const canReviewRequests = isAdmin || isPersonnel;
+
+    const closeMenu = () => setMenuOpen(false);
 
     const linkStyle = (path) =>
         `block rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
@@ -17,7 +25,11 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                 : 'text-slate-300 hover:bg-blue-900 hover:text-white'
         }`;
 
-    const closeMenu = () => setMenuOpen(false);
+    const handleLogout = () => {
+        router.post('/logout', {}, {
+            onFinish: () => window.location.assign('/login'),
+        });
+    };
 
     return (
         <div className="flex min-h-screen bg-slate-50">
@@ -53,7 +65,6 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                         </div>
                     </div>
 
-                    {/* Mobile Close Button */}
                     <button
                         type="button"
                         onClick={closeMenu}
@@ -71,6 +82,7 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                     </p>
 
                     <div className="space-y-2">
+
                         <Link
                             href="/dashboard"
                             onClick={closeMenu}
@@ -95,8 +107,8 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                             Documents
                         </Link>
 
-                        {/* Requester Submission Links */}
-                        {role === 'requester' && (
+                        {/* Requester Links */}
+                        {isRequester && (
                             <>
                                 <Link
                                     href="/submissions"
@@ -113,33 +125,64 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                                 >
                                     Submit Document
                                 </Link>
+
+                                <Link
+                                    href="/my-download-requests"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/my-download-requests')}
+                                >
+                                    My Download Requests
+                                </Link>
+
+                                <Link
+                                    href="/my-print-requests"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/my-print-requests')}
+                                >
+                                    My Print Requests
+                                </Link>
                             </>
                         )}
 
-                        {/* Admin and Personnel Review Link */}
-                        {(role === 'admin' || role === 'personnel') && (
-                            <Link
-                                href="/submissions/review"
-                                onClick={closeMenu}
-                                className={linkStyle('/submissions/review')}
-                            >
-                                Review Submissions
-                            </Link>
+                        {/* Admin and Personnel Links */}
+                        {canReviewRequests && (
+                            <>
+                                <Link
+                                    href="/submissions/review"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/submissions/review')}
+                                >
+                                    Review Submissions
+                                </Link>
+
+                                <Link
+                                    href="/download-requests"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/download-requests')}
+                                >
+                                    Download Requests
+                                </Link>
+
+                                <Link
+                                    href="/print-requests"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/print-requests')}
+                                >
+                                    Print Requests
+                                </Link>
+
+                                <Link
+                                    href="/reports"
+                                    onClick={closeMenu}
+                                    className={linkStyle('/reports')}
+                                >
+                                    Reports
+                                </Link>
+                            </>
                         )}
 
-                        {/* Reports */}
-                        {(role === 'admin' || role === 'personnel') && (
-                            <Link
-                                href="/reports"
-                                onClick={closeMenu}
-                                className={linkStyle('/reports')}
-                            >
-                                Reports
-                            </Link>
-                        )}
-
-                        {/* User Management */}
-                        {role === 'admin' && (
+                        {/* Admin Only */}
+                        {isAdmin && (
                             <Link
                                 href="/users"
                                 onClick={closeMenu}
@@ -158,18 +201,12 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                     </p>
 
                     <p className="mb-4 text-xs capitalize text-blue-200">
-                        {auth?.user?.role || 'Requester'}
+                        {role || 'Unknown Role'}
                     </p>
 
                     <button
                         type="button"
-                        onClick={() =>
-                            router.post('/logout', {}, {
-                                onFinish: () => {
-                                    window.location.assign('/login');
-                                },
-                            })
-                        }
+                        onClick={handleLogout}
                         className="w-full rounded-lg border border-blue-800 px-4 py-2 text-left text-sm font-medium text-blue-100 transition hover:border-red-500 hover:bg-red-600 hover:text-white"
                     >
                         Sign Out
@@ -183,7 +220,6 @@ export default function AppLayout({ children, title = 'DOCUARCH' }) {
                 {/* Header */}
                 <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6 md:px-8 md:py-5">
 
-                    {/* Mobile Hamburger */}
                     <button
                         type="button"
                         onClick={() => setMenuOpen(true)}
