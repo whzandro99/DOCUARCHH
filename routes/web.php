@@ -43,22 +43,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    // ==========================================
+    // DOCUMENT MANAGEMENT
+    // ==========================================
+
     // All authenticated roles can view archived documents
     Route::get('/documents', [DocumentController::class, 'index'])
         ->name('documents.index');
 
-    Route::get('/documents/{document}', [DocumentController::class, 'show'])
-        ->name('documents.show');
-
-    // Preview attachment
-    Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
-        ->name('documents.attachment');
-
-    // Protected original file download
-    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
-        ->name('documents.download');
-
-    // Admin and Personnel: archive documents
+    // Admin and Personnel can create/archive documents
+    // Keep this route before dynamic document routes
     Route::middleware('role:admin,personnel')->group(function () {
 
         Route::get('/documents/create', [DocumentController::class, 'create'])
@@ -68,9 +62,39 @@ Route::middleware('auth')->group(function () {
             ->name('documents.store');
     });
 
-    // Requester: submissions, download requests, and print requests
+    // Document attachment preview
+    Route::get('/documents/{document}/attachment', [DocumentController::class, 'attachment'])
+        ->name('documents.attachment');
+
+    // Protected original file download
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
+        ->name('documents.download');
+
+    // View individual document
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])
+        ->whereNumber('document')
+        ->name('documents.show');
+
+    // Admin-only document editing and deletion
+    Route::middleware('role:admin')->group(function () {
+
+        Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])
+            ->name('documents.edit');
+
+        Route::put('/documents/{document}', [DocumentController::class, 'update'])
+            ->name('documents.update');
+
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
+            ->name('documents.destroy');
+    });
+
+    // ==========================================
+    // REQUESTER FUNCTIONS
+    // ==========================================
+
     Route::middleware('role:requester')->group(function () {
 
+        // Submissions
         Route::get('/submissions', [DocumentSubmissionController::class, 'index'])
             ->name('submissions.index');
 
@@ -80,7 +104,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/submissions', [DocumentSubmissionController::class, 'store'])
             ->name('submissions.store');
 
-        // Download permission requests
+        // Download requests
         Route::post('/documents/{document}/download-request', [
             DocumentDownloadRequestController::class,
             'store'
@@ -91,7 +115,7 @@ Route::middleware('auth')->group(function () {
             'myRequests'
         ])->name('download-requests.mine');
 
-        // Print permission requests
+        // Print requests
         Route::post('/documents/{document}/print-request', [
             DocumentPrintRequestController::class,
             'store'
@@ -109,14 +133,21 @@ Route::middleware('auth')->group(function () {
         'attachment'
     ])->name('submissions.attachment');
 
-    // Admin and Personnel
+    // ==========================================
+    // ADMIN AND PERSONNEL FUNCTIONS
+    // ==========================================
+
     Route::middleware('role:admin,personnel')->group(function () {
 
+        // Reports
         Route::get('/reports', [ReportController::class, 'index'])
             ->name('reports.index');
 
-        Route::get('/submissions/review', [DocumentSubmissionController::class, 'reviewIndex'])
-            ->name('submissions.review');
+        // Review submissions
+        Route::get('/submissions/review', [
+            DocumentSubmissionController::class,
+            'reviewIndex'
+        ])->name('submissions.review');
 
         Route::post('/submissions/{submission}/approve', [
             DocumentSubmissionController::class,
@@ -128,7 +159,7 @@ Route::middleware('auth')->group(function () {
             'reject'
         ])->name('submissions.reject');
 
-        // Manage document download requests
+        // Manage download requests
         Route::get('/download-requests', [
             DocumentDownloadRequestController::class,
             'index'
@@ -144,7 +175,7 @@ Route::middleware('auth')->group(function () {
             'reject'
         ])->name('download-requests.reject');
 
-        // Manage document print requests
+        // Manage print requests
         Route::get('/print-requests', [
             DocumentPrintRequestController::class,
             'index'
@@ -161,18 +192,13 @@ Route::middleware('auth')->group(function () {
         ])->name('print-requests.reject');
     });
 
-    // Admin only
+    // ==========================================
+    // ADMIN-ONLY FUNCTIONS
+    // ==========================================
+
     Route::middleware('role:admin')->group(function () {
 
-        Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])
-            ->name('documents.edit');
-
-        Route::put('/documents/{document}', [DocumentController::class, 'update'])
-            ->name('documents.update');
-
-        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
-            ->name('documents.destroy');
-
-        Route::resource('/users', UserController::class)->except(['show']);
+        Route::resource('/users', UserController::class)
+            ->except(['show']);
     });
 });
